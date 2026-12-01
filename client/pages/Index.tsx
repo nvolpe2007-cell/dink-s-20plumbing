@@ -13,6 +13,7 @@ import React, { useEffect } from "react";
 
 import LeadForm from "@/components/LeadForm";
 import { normalizeToE164 } from "@/lib/utils";
+import { useDocumentSeo } from "@/hooks/use-document-seo";
 
 const OWNER_EMAIL =
   (import.meta.env.VITE_OWNER_EMAIL as string | undefined) ??
@@ -25,6 +26,13 @@ const textHref = `sms:${phoneNumber}`;
 const phoneHref = callHref;
 
 export default function Index() {
+  useDocumentSeo({
+    title: "Dink's Plumbing | 24/7 Emergency Plumber in Inglewood, CA",
+    description:
+      "Licensed plumber in Inglewood, CA offering 24/7 emergency service, drain cleaning, leak detection & water heater repair. Same-day service. Call (310) 344-3833.",
+    path: "/",
+  });
+
   useEffect(() => {
     // Mount lead form into the placeholder to avoid hydration mismatch and keep it modular
     const root = document.getElementById("lead-form-root");
@@ -44,50 +52,14 @@ export default function Index() {
 
   return (
     <div className="bg-white pb-24 sm:pb-0">
-      {/* LocalBusiness structured data for SEO */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Plumber",
-            name: "Dink's Plumbing",
-            url: window.location.origin,
-            telephone:
-              (import.meta.env.VITE_OWNER_PHONE as string | undefined) ||
-              "+13103443833",
-            address: {
-              "@type": "PostalAddress",
-              streetAddress: "",
-              addressLocality: "",
-              addressRegion: "",
-              postalCode: "",
-              addressCountry: "US",
-            },
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: "4.9",
-              reviewCount: "500",
-            },
-            priceRange: "$$",
-          }),
-        }}
-      />
-
-      {/* Reviews structured data example */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Review",
-            itemReviewed: { "@type": "Service", name: "Dink's Plumbing" },
-            author: { "@type": "Person", name: "Maria K." },
-            reviewBody: "Fast, honest, and fixed my leak the same day.",
-            reviewRating: { "@type": "Rating", ratingValue: 5 },
-          }),
-        }}
-      />
+      {/* LocalBusiness/Plumber structured data lives in index.html's <head> —
+          it already has the full address, phone and rating, so it's the
+          single source of truth. This page previously injected a second,
+          duplicate schema with empty address fields plus a fabricated
+          "Review" (a review that doesn't appear anywhere on this page);
+          both were removed rather than fixed in place, since duplicating
+          LocalBusiness schema per-page risks confusing Google about which
+          listing is canonical. */}
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-blue-50 to-white py-6 sm:py-10 -mt-2 sm:-mt-4">
         <div className="container mx-auto px-4">
