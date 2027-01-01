@@ -1,7 +1,34 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
+const PAGE_TITLE = "Book an Appointment | Dink's Plumbing";
+const PAGE_DESCRIPTION =
+  "Schedule a plumbing appointment online with Dink's Plumbing, Inglewood, CA's licensed 24/7 emergency plumber.";
+const PAGE_URL = "https://www.dinksplumbing.us/book";
+
 export default function Book() {
+  // This is a client-rendered SPA with one shared index.html, so the static
+  // <title>/<meta>/<link rel="canonical"> are the homepage's. Crawlers that
+  // execute JS (e.g. Googlebot) pick these up; ones that don't will still see
+  // the homepage's tags on this URL — fixing that fully needs SSR/prerendering.
+  useEffect(() => {
+    const prevTitle = document.title;
+    const descTag = document.querySelector('meta[name="description"]');
+    const canonicalTag = document.querySelector('link[rel="canonical"]');
+    const prevDesc = descTag?.getAttribute("content") ?? null;
+    const prevCanonical = canonicalTag?.getAttribute("href") ?? null;
+
+    document.title = PAGE_TITLE;
+    descTag?.setAttribute("content", PAGE_DESCRIPTION);
+    canonicalTag?.setAttribute("href", PAGE_URL);
+
+    return () => {
+      document.title = prevTitle;
+      if (prevDesc !== null) descTag?.setAttribute("content", prevDesc);
+      if (prevCanonical !== null) canonicalTag?.setAttribute("href", prevCanonical);
+    };
+  }, []);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -43,7 +70,7 @@ export default function Book() {
   return (
     <section className="container py-12">
       <div className="mx-auto max-w-lg">
-        <h2 className="text-2xl font-bold mb-4">Book an appointment</h2>
+        <h1 className="text-2xl font-bold mb-4">Book an appointment</h1>
         <form onSubmit={handleSubmit} className="space-y-4 bg-card p-6 rounded-lg">
           <label className="block">
             <div className="text-sm font-medium">Your name</div>
